@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aventura de las Vocales</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Arial', sans-serif;
+            background: #e0f7fa;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 80vh;
+            background: white;
+            border-bottom: 5px solid #00acc1;
+            overflow: hidden;
+            cursor: crosshair;
+        }
+
+        #ui-panel {
+            width: 100%;
+            height: 20vh;
+            background: #00acc1;
+            color: white;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            font-size: 1.5rem;
+        }
+
+        .bubble {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.8);
+            border: 3px solid #0288d1;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            cursor: pointer;
+            transition: transform 0.1s;
+            user-select: none;
+        }
+
+        .bubble:hover { transform: scale(1.1); }
+
+        #target-display {
+            font-weight: bold;
+            background: white;
+            color: #d81b60;
+            padding: 10px 20px;
+            border-radius: 15px;
+            font-size: 2rem;
+        }
+
+        .message {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4rem;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <div id="feedback" class="message"></div>
+    </div>
+
+    <div id="ui-panel">
+        <div>Puntos: <span id="score">0</span></div>
+        <div id="target-instruction">Busca palabras con: <span id="target-display">A</span></div>
+    </div>
+
+    <script>
+        const container = document.getElementById('game-container');
+        const scoreElement = document.getElementById('score');
+        const targetElement = document.getElementById('target-display');
+        const feedback = document.getElementById('feedback');
+
+        let score = 0;
+        let currentVocal = 'A';
+        const vocales = ['A', 'E', 'I', 'O', 'U'];
+        
+        // Diccionario de emojis para representar sonidos iniciales
+        const words = {
+            'A': ['🍎', '🐝', '✈️', '🌳', '💍'], // Abeja (bee), Avión, Árbol, Anillo
+            'E': ['🐘', '⭐', '🪜', '🦔', '🧹'], // Elefante, Estrella, Escalera, Erizo, Escoba
+            'I': ['🏝️', '🏠', '🦎', '🧲', '⛪'], // Isla, Iglú, Iguana, Imán, Iglesia
+            'O': ['🐻', '👁️', '👂', '🌊', '🛖'], // Oso, Ojo, Oreja, Ola, Olla
+            'U': ['🍇', '🦄', '💅', '1️⃣', '🌌']  // Uva, Unicornio, Uña, Uno, Universo
+        };
+
+        function changeVocal() {
+            currentVocal = vocales[Math.floor(Math.random() * vocales.length)];
+            targetElement.innerText = currentVocal;
+        }
+
+        function createBubble() {
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            
+            // Decidir si la burbuja es correcta o incorrecta
+            const isCorrect = Math.random() > 0.5;
+            const vocalGroup = isCorrect ? currentVocal : vocales.filter(v => v !== currentVocal)[Math.floor(Math.random() * 4)];
+            const symbol = words[vocalGroup][Math.floor(Math.random() * words[vocalGroup].length)];
+            
+            bubble.innerText = symbol;
+            
+            // Posición inicial aleatoria
+            const startX = Math.random() * (window.innerWidth - 100);
+            bubble.style.left = startX + 'px';
+            bubble.style.top = '80vh';
+            
+            container.appendChild(bubble);
+
+            // Animación de subida
+            let pos = 80;
+            const speed = 1 + Math.random() * 2;
+            
+            const interval = setInterval(() => {
+                pos -= 0.2 * speed;
+                bubble.style.top = pos + 'vh';
+
+                if (pos < -15) {
+                    clearInterval(interval);
+                    bubble.remove();
+                }
+            }, 10);
+
+            bubble.onclick = () => {
+                if (vocalGroup === currentVocal) {
+                    score += 10;
+                    showFeedback('¡Bien!', '#4caf50');
+                    if (score % 50 === 0) changeVocal(); // Cambia de vocal cada 50 puntos
+                } else {
+                    score = Math.max(0, score - 5);
+                    showFeedback('¡Ups!', '#f44336');
+                }
+                scoreElement.innerText = score;
+                clearInterval(interval);
+                bubble.remove();
+            };
+        }
+
+        function showFeedback(text, color) {
+            feedback.innerText = text;
+            feedback.style.color = color;
+            feedback.style.opacity = '1';
+            setTimeout(() => feedback.style.opacity = '0', 500);
+        }
+
+        // Generar burbujas constantemente
+        setInterval(createBubble, 1500);
+        changeVocal();
+    </script>
+</body>
+</html>
